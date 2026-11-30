@@ -1,0 +1,10 @@
+@model List<ApplicationUser>
+@{ ViewData["Title"] = "Employees"; }
+<div class="page-heading"><div><h1>Employees</h1><p class="muted">Employee accounts with access to the workspace.</p></div><a class="button primary" asp-action="Create">+ New employee</a></div>
+<section class="panel"><label for="employee-search">Search employees</label><input id="employee-search" type="search" placeholder="Search by name or email…" data-filter-cards="employee-card" />
+<div class="review-list">
+@foreach (var employee in Model)
+{
+    <article class="review-summary employee-card"><h2>@employee.DisplayName</h2><p class="text-break">@employee.Email</p></article>
+}
+</div></section>

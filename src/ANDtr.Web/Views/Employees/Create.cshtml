@@ -1,0 +1,37 @@
+@model EmployeeRegistrationInput
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.Extensions.Options
+@inject IOptions<IdentityOptions> IdentitySettings
+@{ ViewData["Title"] = "Create employee account"; var policy=IdentitySettings.Value.Password; }
+<section class="panel original-login registration-panel">
+    <div class="eyebrow">NEW EMPLOYEE</div>
+    <h1>Create employee account</h1>
+    <p class="text-secondary">Create a new employee account with access to notices, reviews and customer sharing.</p>
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="All" class="validation" role="alert"></div>
+        <label asp-for="DisplayName"></label><input asp-for="DisplayName" autocomplete="name" maxlength="120" required placeholder="Enter full name" />
+        <label asp-for="Email"></label>
+        <input asp-for="Email" autocomplete="email" placeholder="Enter your email" maxlength="254" required />
+        <label asp-for="Password"></label>
+        <div class="password-field"><input asp-for="Password" autocomplete="new-password" placeholder="Create a password" minlength="@policy.RequiredLength" maxlength="128" required aria-describedby="password-help password-status" data-password-requirements />
+            <button type="button" data-password-toggle aria-controls="Password" aria-pressed="false">Show</button></div>
+        <div id="password-help" class="password-requirements">
+            <strong>Password requirements</strong>
+            <ul>
+                <li data-password-rule="length" data-minimum="@policy.RequiredLength"><span aria-hidden="true">○</span> At least @policy.RequiredLength characters</li>
+                <li data-password-rule="maximum" data-maximum="128"><span aria-hidden="true">○</span> No more than 128 characters</li>
+                @if(policy.RequireUppercase){<li data-password-rule="uppercase"><span aria-hidden="true">○</span> An uppercase letter (A–Z)</li>}
+                @if(policy.RequireLowercase){<li data-password-rule="lowercase"><span aria-hidden="true">○</span> A lowercase letter (a–z)</li>}
+                @if(policy.RequireDigit){<li data-password-rule="digit"><span aria-hidden="true">○</span> A number (0–9)</li>}
+                @if(policy.RequireNonAlphanumeric){<li data-password-rule="symbol"><span aria-hidden="true">○</span> A symbol, such as !, @@, # or $</li>}
+                <li data-password-rule="match"><span aria-hidden="true">○</span> Confirm password matches</li>
+            </ul>
+            <p id="password-status" role="status" aria-live="polite" class="small mb-0">Requirements update as you type.</p>
+        </div>
+        <label asp-for="ConfirmPassword"></label>
+        <input asp-for="ConfirmPassword" autocomplete="new-password" placeholder="Enter your password again" maxlength="128" required aria-describedby="password-status" />
+        <button class="button primary full-width mt-4">Create employee account</button>
+    </form>
+    <p class="small mt-3 mb-0"><a asp-action="Index">Back to employees</a></p>
+    
+</section>

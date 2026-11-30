@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+.dotnet/
+.tools/
+.nuget/
+original-reference/
+**/*.db
+**/*.user
+**/appsettings.Local.json
+TestResults/
+*.log

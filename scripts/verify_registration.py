@@ -1,0 +1,58 @@
+"""Verify customer self-registration and separate role-specific login in the local app."""
+from pathlib import Path
+import os,sys,secrets,json
+root=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(root/'.tools'))
+from playwright.sync_api import sync_playwright
+out=root/'docs'/'evidence'/'registration';out.mkdir(parents=True,exist_ok=True)
+base='https://localhost:7034';checks=[]
+def check(label,value):
+    if not value:raise AssertionError(label)
+    checks.append(label);print('PASS: '+label,flush=True)
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path=r'C:\Program Files\Google\Chrome\Application\chrome.exe',headless=True,args=['--disable-gpu'])
+    ctx=browser.new_context(ignore_https_errors=True,viewport={'width':1440,'height':1000})
+    page=ctx.new_page();page.set_default_timeout(15000)
+    page.goto(base+'/Account/CustomerLogin')
+    check('Customer login has registration link',page.get_by_role('link',name='Create a customer account',exact=True).is_visible())
+    page.get_by_role('link',name='Create a customer account',exact=True).click()
+    check('Password requirements are visible before typing',page.locator('[data-password-rule]').count()==7)
+    page.screenshot(path=str(out/'01-customer-registration.png'),full_page=True)
+    page.set_viewport_size({'width':390,'height':844})
+    page.screenshot(path=str(out/'02-registration-mobile.png'),full_page=True)
+    check('Registration fits phone width',page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+    page.set_viewport_size({'width':1440,'height':1000})
+    page.get_by_label('Password',exact=True).fill('weak')
+    check('Live checklist detects missing password requirements',page.locator('[data-password-rule=length]').get_attribute('data-satisfied')=='false' and page.locator('[data-password-rule=uppercase]').get_attribute('data-satisfied')=='false')
+    email='registration.check.'+secrets.token_hex(5)+'@example.test'
+    password=secrets.token_urlsafe(18)+'aA1!'
+    page.get_by_label('Email',exact=True).fill(email)
+    page.get_by_label('Password',exact=True).fill(password)
+    page.get_by_label('Confirm password',exact=True).fill(password+'wrong')
+    page.get_by_role('button',name='Create customer account',exact=True).click()
+    check('Password mismatch displays validation',page.get_by_text('Passwords do not match.',exact=True).is_visible())
+    page.get_by_label('Password',exact=True).fill(password)
+    page.get_by_label('Confirm password',exact=True).fill(password)
+    check('Live checklist confirms a compliant matching password',page.locator('[data-password-rule][data-satisfied=true]').count()==7)
+    page.get_by_role('button',name='Create customer account',exact=True).click()
+    page.wait_for_url('**/Account/Login?accountType=Customer')
+    check('Registration returns to customer login',page.get_by_role('heading',name='Customer login',exact=True).is_visible())
+    page.screenshot(path=str(out/'03-customer-login.png'),full_page=True)
+    page.get_by_label('Email',exact=True).fill(email);page.get_by_label('Password',exact=True).fill(password)
+    page.get_by_role('button',name='Sign in securely',exact=True).click();page.wait_for_url('**/Customer/Dashboard')
+    check('New customer can sign in',page.get_by_role('heading',name='Shared findings',exact=True).is_visible())
+    check('New customer has no other customers findings',page.get_by_role('heading',name='No shared findings yet',exact=True).is_visible())
+    response=page.goto(base+'/Reviews')
+    check('Customer is denied employee reviews',response.status==403)
+    employee=browser.new_context(ignore_https_errors=True,viewport={'width':1440,'height':1000})
+    ep=employee.new_page();ep.goto(base+'/Account/EmployeeLogin')
+    check('Separate employee login page exists',ep.get_by_role('heading',name='Employee login',exact=True).is_visible())
+    check('Employee page has no public employee registration',ep.get_by_role('link',name='Create a customer account',exact=True).count()==0)
+    ep.screenshot(path=str(out/'04-employee-login.png'),full_page=True)
+    ep.get_by_label('Email',exact=True).fill('employee.local@andtr.test')
+    ep.get_by_label('Password',exact=True).fill(os.environ['ANDTR_EMPLOYEE_PASSWORD'])
+    ep.get_by_role('button',name='Sign in securely',exact=True).click();ep.wait_for_url(base+'/')
+    check('Existing employee can sign in',ep.get_by_role('link',name='Notice library',exact=False).first.is_visible())
+    browser.close()
+(out/'browser-results.json').write_text(json.dumps({'passed':len(checks),'checks':checks},indent=2),encoding='utf-8')
+print(json.dumps({'passed':len(checks),'screenshots':str(out)}))

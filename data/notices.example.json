@@ -1,0 +1,15 @@
+[
+  {
+    "Reference": "TEACHING-ONLY-001",
+    "Title": "Fictional pump battery review",
+    "Description": "Fictional teaching data; this is not an actual safety notice.",
+    "Manufacturer": "Fictional teaching manufacturer",
+    "EquipmentType": "Insulin pump",
+    "NoticeDate": "2026-01-01",
+    "Severity": 3,
+    "HazardRisk": "Demonstration only.",
+    "RecommendedAction": "For real devices, consult the official source.",
+    "Model": "Teaching model",
+    "SerialNumbers": "DEMO"
+  }
+]
