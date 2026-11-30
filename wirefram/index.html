@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANDtr wireframes</title>
+<style>
+body{margin:0;background:#f3f3f2;color:#222;font:16px/1.5 system-ui,sans-serif}
+header,main{max-width:1340px;margin:auto;padding:24px}
+h1,h2,p{margin:0}h1{font-size:32px}h2{font-size:18px;margin:12px 0 4px}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding-top:0}
+article{background:white;border:1px solid #ddd;padding:16px;border-radius:8px}
+img{display:block;width:100%;height:auto;border:1px solid #ccc}
+a{color:inherit;text-decoration:none}a:hover h2{text-decoration:underline}
+p{color:#555}button{margin-top:12px;padding:6px 12px;cursor:pointer}
+@media(max-width:740px){main{grid-template-columns:1fr}}
+@media print{@page{size:A4 landscape;margin:8mm}header,h2,p{display:none}main{display:block;padding:0}article{break-after:page;border:0;padding:0}article:last-child{break-after:auto}img{width:100%;max-height:191mm;object-fit:contain;border:0}}
+</style>
+</head>
+<body>
+<header><h1>ANDtr wireframes</h1><button onclick="window.print()">Print six wireframes</button></header>
+<main>
+<article><a href="01-customer-login.svg"><img src="01-customer-login.svg" alt="Customer login wireframe"><h2>Customer login</h2></a><p>Switch account type, sign in, or open customer registration.</p></article>
+<article><a href="02-notice-library-tab.svg"><img src="02-notice-library-tab.svg" alt="Notice Library Tab wireframe"><h2>Notice Library Tab</h2></a><p>Search and filter safety notices by manufacturer, equipment, severity, and date.</p></article>
+<article><a href="03-review-workspace.svg"><img src="03-review-workspace.svg" alt="Review workspace wireframe"><h2>Review workspace</h2></a><p>Reopen a saved review, add notices, and organise them by group or priority.</p></article>
+<article><a href="04-notice-analysis.svg"><img src="04-notice-analysis.svg" alt="Notice analysis wireframe"><h2>Notice analysis</h2></a><p>Record an employee comment and analysis for a selected notice.</p></article>
+<article><a href="05-sharing-reports.svg"><img src="05-sharing-reports.svg" alt="Smart search, sharing &amp; reports wireframe"><h2>Smart search, sharing &amp; reports</h2></a><p>Run smart search, share selected findings, and generate a PDF or Word report.</p></article>
+<article><a href="06-customer-finding-details.svg"><img src="06-customer-finding-details.svg" alt="Shared finding details wireframe"><h2>Shared finding details</h2></a><p>Read a shared finding and post a comment on a notice.</p></article>
+</main>
+</body>
+</html>
